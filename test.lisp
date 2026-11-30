@@ -40,6 +40,61 @@
     (dolist (text (first offered))
       (false (find-if (lambda (c) (< (char-code c) 32)) text) "~s" text))))
 
+(define-test (kitty program-from-the-setting)
+  ;; the program the setting names is the one used and the one check-health says, a path as it is
+  (let ((kitty::*kitty-program* "/bin/sh"))
+    (is string= "/bin/sh" (kitty::kitty-program))
+    (true (search "kitty windows by /bin/sh" (kitty::kitty-health-words))))
+  (let ((kitty::*kitty-program* "/no/such/kitty"))
+    (true (search "kitty windows by none: install kitty" (kitty::kitty-health-words)))
+    (fail (kitty::kitty-program))))
+
+(define-test (kitty window-chosen-by-its-title-typed)
+  ;; a title typed whole and taken as typed gives its window, as one chosen among the candidates does
+  (sb-int:encapsulate 'tuatara:completing-read 'typed
+                      (lambda (function prompt candidates &rest keys)
+                        (declare (ignore function prompt candidates keys))
+                        "edit"))
+  (unwind-protect
+       (let ((kitty::*kitty-window* nil))
+         (is equal '(2 "edit" "/b")
+             (kitty::read-kitty-window "[{\"tabs\": [{\"windows\": [{\"id\": 1, \"title\": \"sh\", \"cwd\": \"/a\"},
+                                                              {\"id\": 2, \"title\": \"edit\", \"cwd\": \"/b\"}]}]}]"
+                                       "Window: "))
+         (is eql 2 kitty::*kitty-window*))
+    (sb-int:unencapsulate 'tuatara:completing-read 'typed)))
+
+(define-test (kitty launcher-directory-trusted-beside-a-cache-set-elsewhere)
+  ;; with the cache directory set elsewhere, the launcher's own directory is still one the editor trusts, kept
+  ;; for you alone; it is not made when the launcher has not made it
+  (with-test-directory (dir)
+    (let ((cache (concatenate 'string (tuatara.io:native dir) "cache/"))
+          (launcher (concatenate 'string (tuatara.io:native dir) "cache/tuatara/kitty/")))
+      (with-environment-variable ("XDG_CACHE_HOME" cache)
+        (progv (list (find-symbol "*CACHE-DIRECTORY*" :tuatara.io))
+            (list (concatenate 'string (tuatara.io:native dir) "elsewhere/"))
+          (false (member launcher (kitty::kitty-socket-directories) :test #'string=))
+          (false (tuatara.io:path-stamp launcher))
+          (ensure-directories-exist launcher)
+          (sb-posix:chmod launcher #o755)
+          (true (member launcher (kitty::kitty-socket-directories) :test #'string=))
+          (is = #o700 (logand #o777 (tuatara.io:stamp-mode (tuatara.io:path-stamp launcher)))))))))
+
+(define-test (kitty launcher-started-by-its-native-name)
+  ;; a packages directory whose name holds a bracket is no pattern: the launcher is started by the name it has
+  (let ((started nil) (kept (fdefinition 'tuatara:start-detached)))
+    (setf (fdefinition 'tuatara:start-detached)
+          (lambda (program arguments &rest keys)
+            (declare (ignore arguments keys))
+            (setf started program)))
+    (unwind-protect
+         (let ((kitty::*kitty-launcher* (uiop:parse-native-namestring "/nowhere/case [1]/tuatara-kitty"))
+               (kitty::*kitty-program* "/bin/sh")
+               (kitty::*kitty-seconds* 0))
+           (ignore-errors (kitty::kitty-start "/nowhere/"))
+           (is string= "/nowhere/case [1]/tuatara-kitty" started))
+      (setf (fdefinition 'tuatara:start-detached) kept))))
+
 (define-test (kitty ansi-colours)
   (let ((pieces (tuatara:ansi-pieces
                  (format nil "~c[31mred~c[0m plain ~c[1;38;2;255;0;0mbold~c[m~c]133;A~c\\ ~c[22;1;36mx~c[m"
@@ -106,7 +161,7 @@
         (is = #o700 (logand #o777 (tuatara.io:stamp-mode (tuatara.io:path-stamp kitty))))))))
 
 (define-test (kitty kitty-text-lists-windows-once)
-  ;; bringing a window's text in asks kitty for its windows once, beside the check that it answers
+  ;; bringing a window's text in asks kitty for its windows once, its answer also the check that it answers
   (let ((asked 0) (kept (fdefinition 'kitty::kitty-call)))
     (setf (fdefinition 'kitty::kitty-call)
           (lambda (socket arguments &key input)
@@ -119,7 +174,7 @@
            (multiple-value-bind (f editor) (run-keys "M-x k i t t y - t e x t RET" :text "" :width 80 :height 10)
              (declare (ignore f))
              (is string= "*kitty: sh*" (tuatara.buffer:buffer-name (session-buffer editor))))
-           (is = 2 asked))
+           (is = 1 asked))
       (setf (fdefinition 'kitty::kitty-call) kept))))
 
 (defun kitty-here-p ()

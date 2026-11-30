@@ -29,8 +29,10 @@ see.
 
 ** The setting
 
-Set it in the package's =:config= in your init file, after the package is
-loaded:
+=*kitty-program*= is a name, looked for on the PATH, or a path, where =~= is
+your home directory. ~M-x check-health~ names the kitty program the setting
+finds, or says there is none. Set it in the package's =:config= in your init
+file, after the package is loaded:
 
 #+begin_src lisp
 (load-package "kitty"

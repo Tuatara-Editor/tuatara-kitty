@@ -32,8 +32,9 @@ The launcher has two more forms, which =M-x kitty= and the tests use:
 ** Its looks
 
 A kitty of Tuatara's reads your own =kitty.conf= first, then
-=~/.config/tuatara/kitty.conf= over it. A =kitty.conf= in the directory named
-by =XDG_CONFIG_HOME= is used in place of =~/.config= when that is set.
+=~/.config/tuatara/kitty.conf= over it. Both files are looked for under
+=$XDG_CONFIG_HOME= in place of =~/.config= when that is set.
+=KITTY_CONFIG_DIRECTORY= is not followed.
 
 The launcher makes =~/.config/tuatara/kitty.conf= the first time, with
 examples only, each commented out. Any kitty setting can be put there. It

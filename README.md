@@ -7,10 +7,9 @@ Windows of the kitty terminal, opened, read and typed into from Tuatara.
 
 A kitty window here is one of a kitty that Tuatara starts itself, never your own
 kitty: drawn by the graphics card, with kitty's ligatures and pictures. Tuatara
-talks to it over a socket of its own, and only there. Remote control is allowed
-over that socket alone, given on kitty's command line, which no configuration
-file can undo, so a program run in the window, or a file shown in it, cannot
-steer it. One of the Tuatara project's packages, not part of the editor.
+talks to it over a socket of its own, and only there; the manual says how that
+keeps the windows safe. One of the Tuatara project's packages, not part of the
+editor.
 
 `M-x kitty` opens a window. The manual says how to read a window's text into a
 buffer and type into one, how to run Tuatara itself in a kitty, how to set the
@@ -23,7 +22,7 @@ looks, and what keeps the windows safe.
 
 ## What it needs
 
-- Tuatara 0.90.25 or later.
+- Tuatara 0.90.51 or later.
 - The kitty terminal, version 0.28 or later, which includes `kitten`.
 
 | System | Command |
@@ -54,8 +53,10 @@ On a machine with internet:
 
 ```sh
 git clone https://github.com/Tuatara-Editor/tuatara-kitty
-git -C tuatara-kitty verify-tag "$(git -C tuatara-kitty describe --tags --abbrev=0)"
+git -C tuatara-kitty verify-commit HEAD
 ```
+
+The second command checks who signed the last commit.
 
 Copy the directory to the other machine, for instance to
 `~/tuatara-packages/tuatara-kitty`, install kitty there from the system's own
@@ -73,7 +74,7 @@ internet".
 
 kitty is by Kovid Goyal; this package drives it by its remote control.
 
-## License
+## Licence
 
 GPL-3.0-or-later; see `LICENSE` at the top of this repository.
 

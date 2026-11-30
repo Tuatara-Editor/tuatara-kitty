@@ -52,4 +52,5 @@ directory. Tuatara's own window, when the editor runs in a kitty, is left out
 of the list. With only one window, it is used without asking.
 
 If no window of Tuatara's is open, the two commands say that, and that =M-x
-kitty= opens one.
+kitty= opens one. When the only window is the editor's own, they say that the
+kitty has no window open.
