@@ -47,7 +47,11 @@
     (true (search "kitty windows by /bin/sh" (kitty::kitty-health-words))))
   (let ((kitty::*kitty-program* "/no/such/kitty"))
     (true (search "kitty windows by none: install kitty" (kitty::kitty-health-words)))
-    (fail (kitty::kitty-program))))
+    (fail (kitty::kitty-program)))
+  ;; a relative path would be whatever file of that name stands where the editor is: never taken
+  (let ((kitty::*kitty-program* "./kitty"))
+    (true (search "a relative path: set it" (handler-case (progn (kitty::kitty-program) "")
+                                               (error (e) (princ-to-string e)))))))
 
 (define-test (kitty window-chosen-by-its-title-typed)
   ;; a title typed whole and taken as typed gives its window, as one chosen among the candidates does

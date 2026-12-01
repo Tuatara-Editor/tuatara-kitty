@@ -1,6 +1,6 @@
 ;;;; kitty.lisp --- kitty windows the editor opens, reads and types into: M-x kitty.
 ;;;; Copyright (C) 2026 Michael A Jones.  GPL-3.0-or-later; see LICENSE.
-;;;; Needs: Tuatara 0.90.51
+;;;; Needs: Tuatara 0.90.52
 ;;;;
 ;;;; A package, not part of the editor: loaded by (load-package "kitty") in
 ;;;; the init file.
@@ -25,14 +25,18 @@
 
 (in-package #:kitty)
 
+(defparameter *kitten-install* "kitty 0.28 or later has it"
+  "How to install kitten, which sends kitty its commands.")
+
 (declare-package-needs
- '("kitten" "sends kitty its commands" :required t :install "kitty 0.28 or later has it"))
+ `("kitten" "sends kitty its commands" :required t :install ,*kitten-install*))
 
 (define-package-setting *kitty-program* "kitty"
   "The kitty program \\[kitty] opens windows of.
 Set it in the init file after the package is loaded.
 - a name: looked for on the PATH.
-- a path: that program, ~ there your home directory."
+- a path from / or ~ (your home directory): that program; a relative path is
+  refused."
   :values string)
 
 (defparameter *kitty-launcher*
@@ -54,12 +58,17 @@ kitty: none as standard; (\"--hidden\") starts it unseen.")
 (defparameter *kitty-seconds* 5
   "How long a request to kitty may take before it is given up.")
 
+(defun kitten-program (&optional why)
+  "The kitten program, or an error saying how to install it, and WHY, when
+given, what is not done without it."
+  (or (find-program "kitten") (program-missing "kitten" :install *kitten-install* :why why)))
+
 (defun kitty-call (socket arguments &key input)
   "Run kitten @ ARGUMENTS against the kitty at SOCKET, INPUT given on its
 standard input; its output as a string, and as a second value true when it
 went well. At most *KITTY-SECONDS*; for a command the editor keeps reading
 keys meanwhile, \\`C-g' giving up."
-  (let ((kitten (or (find-program "kitten") (program-missing "kitten" :install "kitty 0.28 or later has it"))))
+  (let ((kitten (kitten-program)))
     (program-output (list* kitten "@" "--to" socket arguments)
                     :input input :seconds *kitty-seconds*
                     :wait (lambda (thread seconds)
@@ -127,9 +136,11 @@ directory of KITTY-SOCKET-DIRECTORIES, where no one else can put one."
          (eq (path-kind path :follow nil) :socket)
          listen)))
 
-(defun kitty-program ()
-  "The kitty program, or an error when it is not installed."
-  (or (user-program-path *kitty-program*) (program-missing *kitty-program*)))
+(defun kitty-program (&optional why)
+  "The kitty program, or an error when it is not installed, saying WHY, when
+given, what is not done without it, or when *KITTY-PROGRAM* is a path that
+cannot be taken, saying why not (USER-PROGRAM-PATH)."
+  (or (user-program-path *kitty-program* :setting '*kitty-program*) (program-missing *kitty-program* :why why)))
 
 (defun kitty-health-words ()
   "What opens kitty windows here, as \\[check-health] says it: the program
@@ -152,10 +163,10 @@ most *KITTY-SECONDS*. Returns its socket."
     ;; its socket's file is there once it listens
     (wait-until-interruptibly (lambda () (or (path-stamp path) (deadline-passed-p deadline)))
                               :message "Starting kitty...")
-    (unless (kitty-alive-p socket) (error "kitty did not start (~a)" program))
+    (unless (kitty-alive-p socket) (refuse "kitty did not start (~a)" program))
     (setf *kitty-socket* socket)))
 
-(define-command kitty ()
+(define-command kitty (:cursors :once)
   "Open a kitty window in the current buffer's directory: a window of a kitty
 the editor starts itself, with your shell (beside the editor's window when the
 editor runs in such a kitty, started with kitty/tuatara-kitty). Your
@@ -163,10 +174,8 @@ kitty.conf gives its looks, and ~/.config/tuatara/kitty.conf over it; the
 editor alone can steer it, over a socket of its own. \\[kitty-text] brings its
 text here, \\[kitty-input] types a line or the selection into it."
   (let ((directory (native (buffer-directory (current-buffer)))))
-    (unless (user-program-path *kitty-program*)
-      (program-missing *kitty-program* :why "no window to open"))
-    (unless (find-program "kitten")
-      (program-missing "kitten" :install "kitty 0.28 or later has it" :why "no window to open"))
+    (kitty-program "no window to open")
+    (kitten-program "no window to open")
     (let ((here (kitty-socket-of-environment)) (socket (values (kitty-socket))))
       (cond ((and socket (equal socket here))
              (kitty-call socket (list "launch" "--type=window" "--location=vsplit" "--cwd" directory)))
@@ -205,7 +214,7 @@ editor's own window (when it runs there) left out."
 list of its identifier (ID), TITLE and DIRECTORY: the only one, else the one
 chosen with PROMPT (the last taken offered first)."
   (let* ((windows (kitty-windows listing))
-         (window (cond ((null windows) (error "The kitty has no window open"))
+         (window (cond ((null windows) (refuse "The kitty has no window open"))
                        ((null (rest windows)) (first windows))
                        (t (let ((last (find *kitty-window* windows :key #'first)))
                             (completing-read-value prompt (mapcar (lambda (w)
@@ -222,7 +231,7 @@ answer when asked for its windows (KITTY-LISTING) a second value."
   (multiple-value-bind (socket listing) (kitty-socket)
     (if socket
         (values socket listing)
-        (error "No kitty of the editor's is open: \\[kitty] opens one"))))
+        (refuse "No kitty of the editor's is open: \\[kitty] opens one"))))
 
 ;;; Colours: a window's text with its SGR colours as faces (ANSI-PIECES, the editor's own)
 
@@ -231,7 +240,7 @@ answer when asked for its windows (KITTY-LISTING) a second value."
 select, search and copy: \\<kitty-text-mode>\\[revert-buffer] reads it again."
   :lighter "kitty" :interactive nil)
 
-(define-command kitty-text ()
+(define-command kitty-text (:cursors :once)
   "Bring the text of a kitty window the editor opened (\\[kitty]) into a buffer,
 all of it, the scrollback too, with its colours: to move through, select,
 search and copy as any text. Asked which window when there are several.
@@ -259,7 +268,7 @@ or C1 control (a code from 128 to 159) that would make the shell run other
 than the text shown."
   (notany (lambda (c) (and (control-code-p (char-code c)) (not (member c '(#\Tab #\Newline))))) text))
 
-(define-command kitty-input ()
+(define-command kitty-input (:cursors :once)
   "Type into a kitty window the editor opened (\\[kitty]) the selection, or
 without one the line point is on and a return, so that the shell runs it.
 Asked which window when there are several."
@@ -270,7 +279,7 @@ Asked which window when there are several."
                      (buffer-string buffer :start (first selected) :end (second selected))
                      (buffer-line-text buffer (buffer-line-start buffer (buffer-point buffer))))))
       (unless (kitty-sendable-p text)
-        (error "The ~:[line~;selection~] holds control characters: not sent" selected))
+        (refuse "The ~:[line~;selection~] holds control characters: not sent" selected))
       (let ((id (first (read-kitty-window listing "Type into the kitty window: "))))
         (flet ((send (text &rest options)
                  (nth-value 1 (kitty-call socket (append (list "send-text" "--match" (format nil "id:~d" id))
