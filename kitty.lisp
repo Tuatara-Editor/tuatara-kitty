@@ -41,8 +41,8 @@ Set it in the init file after the package is loaded.
 
 (defparameter *kitty-launcher*
   (package-file "tuatara-kitty")
-  "The program that starts a kitty of the editor's own (kitty/tuatara-kitty),
-for \\[kitty] and for Tuatara itself in such a kitty.")
+  "The program that starts a kitty of the editor's own (tuatara-kitty, in the
+package's directory), for \\[kitty] and for Tuatara itself in such a kitty.")
 
 (defvar *kitty-socket* nil
   "The socket of the kitty the editor started, unix:PATH, while it may run; NIL
@@ -169,7 +169,7 @@ most *KITTY-SECONDS*. Returns its socket."
 (define-command kitty (:cursors :once)
   "Open a kitty window in the current buffer's directory: a window of a kitty
 the editor starts itself, with your shell (beside the editor's window when the
-editor runs in such a kitty, started with kitty/tuatara-kitty). Your
+editor runs in such a kitty, started with the package's tuatara-kitty). Your
 kitty.conf gives its looks, and ~/.config/tuatara/kitty.conf over it; the
 editor alone can steer it, over a socket of its own. \\[kitty-text] brings its
 text here, \\[kitty-input] types a line or the selection into it."

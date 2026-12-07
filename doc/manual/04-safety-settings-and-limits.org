@@ -31,9 +31,9 @@ see.
 
 =*kitty-program*= is a name, looked for on the PATH, or a path, where =~= is
 your home directory. A relative path such as =./kitty= is refused, because it
-would mean a file in whatever directory the editor is in. ~M-x check-health~ names the kitty program the setting
-finds, or says there is none. Set it in the package's =:config= in your init
-file, after the package is loaded:
+would mean a file in whatever directory the editor is in. ~M-x check-health~
+names the kitty program the setting finds, or says there is none. Set it in
+the package's =:config= in your init file, after the package is loaded:
 
 #+begin_src lisp
 (load-package "kitty"
