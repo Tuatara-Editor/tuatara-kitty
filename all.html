@@ -13,7 +13,7 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>kitty Manual</strong>
-<small>for Tuatara 0.90.25 and later</small>
+<small>for Tuatara 0.90.63 and later</small>
 <p class="tools"><a href="index.html">By chapter</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
@@ -22,7 +22,7 @@
 <main>
 <article>
 <h1>kitty Manual</h1>
-<p class="lead">for Tuatara 0.90.25 and later, every chapter on one page</p>
+<p class="lead">for Tuatara 0.90.63 and later, every chapter on one page</p>
 <p>This manual is written with modal editing on, first and foremost. Where a command also has a key that works with modal editing off, it is given as well, as the non-modal key.</p>
 <section class="chapter" id="01-what-kitty-is">
 <h1 id="01-what-kitty-is--what-kitty-is">What kitty is</h1>
@@ -76,13 +76,15 @@ missing and how to install it.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with kitty/tuatara-kitty).</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with the package's tuatara-kitty).</td></tr>
 </tbody></table></div>
 <h2 id="02-opening-reading-and-typing--reading-a-window"><span class="num">2.2</span> Reading a window</h2>
 <p><code>M-x kitty-text</code> brings all the text of a kitty window, the scrollback too,
 into a buffer called <code>*kitty: TITLE*</code>, with its colours. You can move through
-it, select, search and copy as in any text. Point starts at the end, where the
-window's last line is. Press <code>r</code> there to read the window again.</p>
+it, select, search and copy as in any text. The text is made in the
+background, so a window with a long scrollback shows it a moment later, and
+you can go on meanwhile. Point starts on the window's last line. Press <code>r</code>
+there to read the window again.</p>
 <p>If the window has closed since, the buffer says so.</p>
 <div class="tablewrap"><table>
 <thead>
@@ -110,7 +112,8 @@ window used last is offered first, and each is listed with its title and its
 directory. Tuatara's own window, when the editor runs in a kitty, is left out
 of the list. With only one window, it is used without asking.</p>
 <p>If no window of Tuatara's is open, the two commands say that, and that <code>M-x
-kitty</code> opens one.</p>
+kitty</code> opens one. When the only window is the editor's own, they say that the
+kitty has no window open.</p>
 </section>
 <section class="chapter" id="03-tuatara-in-a-kitty-of-its-own">
 <h1 id="03-tuatara-in-a-kitty-of-its-own--tuatara-in-a-kitty-of-its-own-and-its-looks">Tuatara in a kitty of its own, and its looks</h1>
@@ -124,8 +127,9 @@ once. The kitty draws the editor with its own drawing, ligatures and pictures.
 <code>M-x kitty</code> there opens windows beside the editor's. The editor it runs is the
 program named by <code>$TUATARA</code>, else <code>tuatara</code> on the <code>PATH</code>. <code>--program</code> names the
 kitty program to use, when it is not <code>kitty</code> on the <code>PATH</code>.</p>
-<p>The socket is in your runtime directory, else in a new directory that only you
-may enter.</p>
+<p>The socket is in your runtime directory, else in <code>tuatara/kitty/</code> of your cache
+directory (<code>$XDG_CACHE_HOME</code>, else <code>~/.cache</code>), which only you may enter.
+Chapter 4 says which sockets are trusted.</p>
 <p>The launcher has two more forms, which <code>M-x kitty</code> and the tests use:</p>
 <ul>
 <li><code>--hidden</code> starts the kitty unseen;</li>
@@ -134,8 +138,9 @@ may enter.</p>
 </ul>
 <h2 id="03-tuatara-in-a-kitty-of-its-own--its-looks"><span class="num">3.2</span> Its looks</h2>
 <p>A kitty of Tuatara's reads your own <code>kitty.conf</code> first, then
-<code>~/.config/tuatara/kitty.conf</code> over it. A <code>kitty.conf</code> in the directory named
-by <code>XDG_CONFIG_HOME</code> is used in place of <code>~/.config</code> when that is set.</p>
+<code>~/.config/tuatara/kitty.conf</code> over it. Both files are looked for under
+<code>$XDG_CONFIG_HOME</code> in place of <code>~/.config</code> when that is set.
+<code>KITTY_CONFIG_DIRECTORY</code> is not followed.</p>
 <p>The launcher makes <code>~/.config/tuatara/kitty.conf</code> the first time, with
 examples only, each commented out. Any kitty setting can be put there. It
 applies to the windows Tuatara opens, and not to your own kitty:</p>
@@ -168,8 +173,11 @@ covers a carriage return, escape and delete, and the codes from 128 to 159.
 Such a character could make the shell run something other than the text you
 see.</p>
 <h2 id="04-safety-settings-and-limits--the-setting"><span class="num">4.2</span> The setting</h2>
-<p>Set it in the package's <code>:config</code> in your init file, after the package is
-loaded:</p>
+<p><code>*kitty-program*</code> is a name, looked for on the PATH, or a path, where <code>~</code> is
+your home directory. A relative path such as <code>./kitty</code> is refused, because it
+would mean a file in whatever directory the editor is in. <kbd>M-x check-health</kbd>
+names the kitty program the setting finds, or says there is none. Set it in
+the package's <code>:config</code> in your init file, after the package is loaded:</p>
 <pre class="ex"><code class="language-lisp">(load-package &quot;kitty&quot;
               :source &quot;https://github.com/Tuatara-Editor/tuatara-kitty&quot;
               :config
@@ -185,7 +193,7 @@ loaded:</p>
 <p>The editor has a setting of its own with kitty in its name, <code>*kitty-keyboard*</code>.
 It says whether Tuatara's terminal frontend reads keys by kitty's keyboard
 protocol, and is for the editor running in any terminal. It does not need this
-package and is described in Tuatara's manual.</p>
+package and is described in Tuatara's manual, chapter 17, &quot;The terminal&quot;.</p>
 <h2 id="04-safety-settings-and-limits--limits"><span class="num">4.3</span> Limits</h2>
 <ul>
 <li>A request to kitty is given up after 5 seconds. While Tuatara waits, it keeps
@@ -215,7 +223,7 @@ settings and commands are in chapters 21 and 22 of its manual.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with kitty/tuatara-kitty).</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with the package's tuatara-kitty).</td></tr>
 <tr><td>none</td><td><kbd>M-x kitty-input</kbd></td><td><code>kitty-input</code></td><td>Type into a kitty window the editor opened (M-x kitty) the selection, or without one the line point is on and a return, so that the shell runs it.</td></tr>
 <tr><td>none</td><td><kbd>M-x kitty-text</kbd></td><td><code>kitty-text</code></td><td>Bring the text of a kitty window the editor opened (M-x kitty) into a buffer, all of it, the scrollback too, with its colours: to move through, select, search and copy as any text.</td></tr>
 </tbody></table></div>

@@ -13,7 +13,7 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>kitty Manual</strong>
-<small>for Tuatara 0.90.25 and later</small>
+<small>for Tuatara 0.90.63 and later</small>
 <p class="tools"><a href="all.html">All on one page</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
@@ -42,13 +42,15 @@ missing and how to install it.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with kitty/tuatara-kitty).</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with the package's tuatara-kitty).</td></tr>
 </tbody></table></div>
 <h2 id="reading-a-window"><span class="num">2.2</span> Reading a window</h2>
 <p><code>M-x kitty-text</code> brings all the text of a kitty window, the scrollback too,
 into a buffer called <code>*kitty: TITLE*</code>, with its colours. You can move through
-it, select, search and copy as in any text. Point starts at the end, where the
-window's last line is. Press <code>r</code> there to read the window again.</p>
+it, select, search and copy as in any text. The text is made in the
+background, so a window with a long scrollback shows it a moment later, and
+you can go on meanwhile. Point starts on the window's last line. Press <code>r</code>
+there to read the window again.</p>
 <p>If the window has closed since, the buffer says so.</p>
 <div class="tablewrap"><table>
 <thead>
@@ -76,7 +78,8 @@ window used last is offered first, and each is listed with its title and its
 directory. Tuatara's own window, when the editor runs in a kitty, is left out
 of the list. With only one window, it is used without asking.</p>
 <p>If no window of Tuatara's is open, the two commands say that, and that <code>M-x
-kitty</code> opens one.</p>
+kitty</code> opens one. When the only window is the editor's own, they say that the
+kitty has no window open.</p>
 <div class="node end"><span>Previous: <a href="01-what-kitty-is.html">What kitty is</a></span><span>Next: <a href="03-tuatara-in-a-kitty-of-its-own.html">Tuatara in a kitty of its own, and its looks</a></span><span>Up: <a href="index.html">Contents</a></span></div>
 </article>
 </main>

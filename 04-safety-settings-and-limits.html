@@ -13,7 +13,7 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>kitty Manual</strong>
-<small>for Tuatara 0.90.25 and later</small>
+<small>for Tuatara 0.90.63 and later</small>
 <p class="tools"><a href="all.html">All on one page</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
@@ -42,8 +42,11 @@ covers a carriage return, escape and delete, and the codes from 128 to 159.
 Such a character could make the shell run something other than the text you
 see.</p>
 <h2 id="the-setting"><span class="num">4.2</span> The setting</h2>
-<p>Set it in the package's <code>:config</code> in your init file, after the package is
-loaded:</p>
+<p><code>*kitty-program*</code> is a name, looked for on the PATH, or a path, where <code>~</code> is
+your home directory. A relative path such as <code>./kitty</code> is refused, because it
+would mean a file in whatever directory the editor is in. <kbd>M-x check-health</kbd>
+names the kitty program the setting finds, or says there is none. Set it in
+the package's <code>:config</code> in your init file, after the package is loaded:</p>
 <pre class="ex"><code class="language-lisp">(load-package &quot;kitty&quot;
               :source &quot;https://github.com/Tuatara-Editor/tuatara-kitty&quot;
               :config
@@ -59,7 +62,7 @@ loaded:</p>
 <p>The editor has a setting of its own with kitty in its name, <code>*kitty-keyboard*</code>.
 It says whether Tuatara's terminal frontend reads keys by kitty's keyboard
 protocol, and is for the editor running in any terminal. It does not need this
-package and is described in Tuatara's manual.</p>
+package and is described in Tuatara's manual, chapter 17, &quot;The terminal&quot;.</p>
 <h2 id="limits"><span class="num">4.3</span> Limits</h2>
 <ul>
 <li>A request to kitty is given up after 5 seconds. While Tuatara waits, it keeps
