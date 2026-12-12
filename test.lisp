@@ -106,10 +106,10 @@
     (is string= "red plain bold x"
         (apply #'concatenate 'string (mapcar (lambda (p) (if (stringp p) p (first p))) pieces)))
     ;; red, a palette number; plain, no face; bold in #ff0000; the shell's marks (OSC 133) left out
-    (is equal '("red" (:terminal-fg-1)) (first pieces))
+    (is equal '("red" (:colour-fg-1)) (first pieces))
     (is equal " plain " (second pieces))
     (true (member :terminal-bold (second (third pieces))))
-    (true (member :|TERMINAL-FG-#FF0000| (second (third pieces))))
+    (true (member :|COLOUR-FG-#FF0000| (second (third pieces))))
     ;; as a buffer shows them: faces, all of them, and no button
     (multiple-value-bind (text faces buttons) (tuatara:pieces-text pieces)
       (is string= "red plain bold x" text)
@@ -123,7 +123,7 @@
                          #\Escape #\Escape #\Escape #\Escape))))
     (is equal '("wavy" (:terminal-underline)) (first pieces))
     (is equal "flat " (second pieces))
-    (is equal '("blue" (:|TERMINAL-FG-#0000FF|)) (third pieces)))
+    (is equal '("blue" (:|COLOUR-FG-#0000FF|)) (third pieces)))
   ;; a colour of 24 bits taken to the nearest of 4,096: shades close together share a face
   (flet ((faces (text) (second (first (tuatara:ansi-pieces (format nil "~c[~am x" #\Escape text))))))
     (true (faces "38;2;18;52;87"))
@@ -179,6 +179,25 @@
              (declare (ignore f))
              (is string= "*kitty: sh*" (tuatara.buffer:buffer-name (session-buffer editor))))
            (is = 1 asked))
+      (setf (fdefinition 'kitty::kitty-call) kept))))
+
+(define-test (kitty kitty-text-read-aside)
+  ;; a window's text is asked for and made on a job's thread, not the editor's, and is there once the job is done
+  (let ((kept (fdefinition 'kitty::kitty-call)) (reader nil) (editor-thread sb-thread:*current-thread*))
+    (setf (fdefinition 'kitty::kitty-call)
+          (lambda (socket arguments &key input)
+            (declare (ignore socket input))
+            (cond ((equal arguments '("ls"))
+                   (values "[{\"id\": 1, \"tabs\": [{\"windows\": [{\"id\": 3, \"title\": \"sh\", \"cwd\": \"/a\"}]}]}]" t))
+                  (t (setf reader sb-thread:*current-thread*) (values (format nil "one~%two") t)))))
+    (unwind-protect
+         (let ((kitty::*kitty-socket* "unix:/nowhere/tuatara-kitty-test") (kitty::*kitty-window* nil))
+           (multiple-value-bind (f editor)
+               (run-keys (list "M-x k i t t y - t e x t RET" (lambda () (loop repeat 500 until reader do (sleep 0.01))) :tick :tick :tick) :text "" :width 80 :height 10)
+             (declare (ignore f))
+             (is string= (format nil "one~%two") (tuatara.buffer:buffer-string (session-buffer editor)))
+             (true reader)
+             (false (eq reader editor-thread))))
       (setf (fdefinition 'kitty::kitty-call) kept))))
 
 (defun kitty-here-p ()

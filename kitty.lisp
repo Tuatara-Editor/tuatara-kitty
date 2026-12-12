@@ -1,6 +1,6 @@
 ;;;; kitty.lisp --- kitty windows the editor opens, reads and types into: M-x kitty.
 ;;;; Copyright (C) 2026 Michael A Jones.  GPL-3.0-or-later; see LICENSE.
-;;;; Needs: Tuatara 0.90.52
+;;;; Needs: Tuatara 0.90.63
 ;;;;
 ;;;; A package, not part of the editor: loaded by (load-package "kitty") in
 ;;;; the init file.
@@ -257,8 +257,7 @@ search and copy as any text. Asked which window when there are several.
                                 (if ok
                                     (ansi-pieces (string-right-trim '(#\Space #\Newline) text))
                                     (list "The kitty window is no longer open."))))
-                     :point :start)
-      (setf (buffer-point buffer) (buffer-size buffer))
+                     :point most-positive-fixnum :aside t)
       (show-buffer buffer))))
 
 (defun kitty-sendable-p (text)

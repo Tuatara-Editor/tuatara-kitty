@@ -26,8 +26,10 @@ missing and how to install it.
 
 =M-x kitty-text= brings all the text of a kitty window, the scrollback too,
 into a buffer called =*kitty: TITLE*=, with its colours. You can move through
-it, select, search and copy as in any text. Point starts at the end, where the
-window's last line is. Press =r= there to read the window again.
+it, select, search and copy as in any text. The text is made in the
+background, so a window with a long scrollback shows it a moment later, and
+you can go on meanwhile. Point starts on the window's last line. Press =r=
+there to read the window again.
 
 If the window has closed since, the buffer says so.
 
