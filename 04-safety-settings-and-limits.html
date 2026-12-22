@@ -36,7 +36,7 @@ the kitty directory of Tuatara's cache. Nobody else can put one there.</p>
 <p>A window runs only what you type there. A program you run in it runs as you,
 and like any such program it may reach the socket. What a window only shows,
 such as a file's escape sequences, cannot.</p>
-<p><code>kitty-input</code> refuses text it cannot type as shown. A selection or a line with
+<p><code>kitty-send</code> refuses text it cannot type as shown. A selection or a line with
 a control character in it, other than a tab or a newline, is not sent. That
 covers a carriage return, escape and delete, and the codes from 128 to 159.
 Such a character could make the shell run something other than the text you

@@ -42,8 +42,8 @@ own command line tool, which has been part of kitty since 0.28.</p>
 <p>Three commands do the work:</p>
 <ul>
 <li><code>M-x kitty</code> opens a window;</li>
-<li><code>M-x kitty-text</code> brings a window's text into a buffer;</li>
-<li><code>M-x kitty-input</code> types a line or the selection into a window.</li>
+<li><code>M-x kitty-fetch</code> brings a window's text into a buffer;</li>
+<li><code>M-x kitty-send</code> types a line or the selection into a window.</li>
 </ul>
 <h2 id="01-what-kitty-is--what-this-manual-covers"><span class="num">1.2</span> What this manual covers</h2>
 <ul>
@@ -79,7 +79,7 @@ missing and how to install it.</p>
 <tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with the package's tuatara-kitty).</td></tr>
 </tbody></table></div>
 <h2 id="02-opening-reading-and-typing--reading-a-window"><span class="num">2.2</span> Reading a window</h2>
-<p><code>M-x kitty-text</code> brings all the text of a kitty window, the scrollback too,
+<p><code>M-x kitty-fetch</code> brings all the text of a kitty window, the scrollback too,
 into a buffer called <code>*kitty: TITLE*</code>, with its colours. You can move through
 it, select, search and copy as in any text. The text is made in the
 background, so a window with a long scrollback shows it a moment later, and
@@ -91,10 +91,10 @@ there to read the window again.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x kitty-text</kbd></td><td><code>kitty-text</code></td><td>Bring the text of a kitty window the editor opened (M-x kitty) into a buffer, all of it, the scrollback too, with its colours: to move through, select, search and copy as any text.</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty-fetch</kbd></td><td><code>kitty-fetch</code></td><td>Bring the text of a kitty window the editor opened (M-x kitty) into a buffer, all of it, the scrollback too, with its colours: to move through, select, search and copy as any text.</td></tr>
 </tbody></table></div>
 <h2 id="02-opening-reading-and-typing--typing-into-a-window"><span class="num">2.3</span> Typing into a window</h2>
-<p><code>M-x kitty-input</code> types the selection into a window. Without a selection, it
+<p><code>M-x kitty-send</code> types the selection into a window. Without a selection, it
 types the line point is on, and a return, so that the shell runs it.</p>
 <p>The text is sent as a paste (bracketed paste, where the program in the window
 asks for it), so that the lines of a selection are not run one by one. A line
@@ -104,10 +104,10 @@ is followed by a return of its own.</p>
 <tr><th>Modal</th><th>Non-modal</th><th>Command</th><th>What it does</th></tr>
 </thead>
 <tbody>
-<tr><td>none</td><td><kbd>M-x kitty-input</kbd></td><td><code>kitty-input</code></td><td>Type into a kitty window the editor opened (M-x kitty) the selection, or without one the line point is on and a return, so that the shell runs it.</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty-send</kbd></td><td><code>kitty-send</code></td><td>Type into a kitty window the editor opened (M-x kitty) the selection, or without one the line point is on and a return, so that the shell runs it.</td></tr>
 </tbody></table></div>
 <h2 id="02-opening-reading-and-typing--several-windows"><span class="num">2.4</span> Several windows</h2>
-<p>With several windows open, <code>kitty-text</code> and <code>kitty-input</code> ask which one. The
+<p>With several windows open, <code>kitty-fetch</code> and <code>kitty-send</code> ask which one. The
 window used last is offered first, and each is listed with its title and its
 directory. Tuatara's own window, when the editor runs in a kitty, is left out
 of the list. With only one window, it is used without asking.</p>
@@ -167,7 +167,7 @@ the kitty directory of Tuatara's cache. Nobody else can put one there.</p>
 <p>A window runs only what you type there. A program you run in it runs as you,
 and like any such program it may reach the socket. What a window only shows,
 such as a file's escape sequences, cannot.</p>
-<p><code>kitty-input</code> refuses text it cannot type as shown. A selection or a line with
+<p><code>kitty-send</code> refuses text it cannot type as shown. A selection or a line with
 a control character in it, other than a tab or a newline, is not sent. That
 covers a carriage return, escape and delete, and the codes from 128 to 159.
 Such a character could make the shell run something other than the text you
@@ -224,8 +224,8 @@ settings and commands are in chapters 21 and 22 of its manual.</p>
 </thead>
 <tbody>
 <tr><td>none</td><td><kbd>M-x kitty</kbd></td><td><code>kitty</code></td><td>Open a kitty window in the current buffer's directory: a window of a kitty the editor starts itself, with your shell (beside the editor's window when the editor runs in such a kitty, started with the package's tuatara-kitty).</td></tr>
-<tr><td>none</td><td><kbd>M-x kitty-input</kbd></td><td><code>kitty-input</code></td><td>Type into a kitty window the editor opened (M-x kitty) the selection, or without one the line point is on and a return, so that the shell runs it.</td></tr>
-<tr><td>none</td><td><kbd>M-x kitty-text</kbd></td><td><code>kitty-text</code></td><td>Bring the text of a kitty window the editor opened (M-x kitty) into a buffer, all of it, the scrollback too, with its colours: to move through, select, search and copy as any text.</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty-fetch</kbd></td><td><code>kitty-fetch</code></td><td>Bring the text of a kitty window the editor opened (M-x kitty) into a buffer, all of it, the scrollback too, with its colours: to move through, select, search and copy as any text.</td></tr>
+<tr><td>none</td><td><kbd>M-x kitty-send</kbd></td><td><code>kitty-send</code></td><td>Type into a kitty window the editor opened (M-x kitty) the selection, or without one the line point is on and a return, so that the shell runs it.</td></tr>
 </tbody></table></div>
 <h2 id="05-every-command-and-setting--every-setting"><span class="num">5.2</span> Every setting</h2>
 <div class="tablewrap"><table>
