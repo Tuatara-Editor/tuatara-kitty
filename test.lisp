@@ -164,7 +164,7 @@
         (true (uiop:string-prefix-p (format nil "unix:~a/tuatara-kitty-" kitty) socket) "socket ~s" socket)
         (is = #o700 (logand #o777 (tuatara.io:stamp-mode (tuatara.io:path-stamp kitty))))))))
 
-(define-test (kitty kitty-text-lists-windows-once)
+(define-test (kitty kitty-fetch-lists-windows-once)
   ;; bringing a window's text in asks kitty for its windows once, its answer also the check that it answers
   (let ((asked 0) (kept (fdefinition 'kitty::kitty-call)))
     (setf (fdefinition 'kitty::kitty-call)
@@ -175,13 +175,28 @@
                 (values "kea" t))))
     (unwind-protect
          (let ((kitty::*kitty-socket* "unix:/nowhere/tuatara-kitty-test") (kitty::*kitty-window* nil))
-           (multiple-value-bind (f editor) (run-keys "M-x k i t t y - t e x t RET" :text "" :width 80 :height 10)
+           (multiple-value-bind (f editor) (run-keys "M-x k i t t y - f e t c h RET" :text "" :width 80 :height 10)
              (declare (ignore f))
              (is string= "*kitty: sh*" (tuatara.buffer:buffer-name (session-buffer editor))))
            (is = 1 asked))
       (setf (fdefinition 'kitty::kitty-call) kept))))
 
-(define-test (kitty kitty-text-read-aside)
+(define-test (kitty kitty-send-types-the-line)
+  ;; the line point is on goes to the window, then a return of its own
+  (let ((sent '()) (kept (fdefinition 'kitty::kitty-call)))
+    (setf (fdefinition 'kitty::kitty-call)
+          (lambda (socket arguments &key input)
+            (declare (ignore socket))
+            (cond ((equal arguments '("ls"))
+                   (values "[{\"id\": 1, \"tabs\": [{\"windows\": [{\"id\": 3, \"title\": \"sh\", \"cwd\": \"/a\"}]}]}]" t))
+                  (t (push input sent) (values "" t)))))
+    (unwind-protect
+         (let ((kitty::*kitty-socket* "unix:/nowhere/tuatara-kitty-test") (kitty::*kitty-window* nil))
+           (run-keys "M-x k i t t y - s e n d RET" :text "echo a" :width 80 :height 10)
+           (is equal (list "echo a" (string #\Return)) (reverse sent)))
+      (setf (fdefinition 'kitty::kitty-call) kept))))
+
+(define-test (kitty kitty-fetch-read-aside)
   ;; a window's text is asked for and made on a job's thread, not the editor's, and is there once the job is done
   (let ((kept (fdefinition 'kitty::kitty-call)) (reader nil) (editor-thread sb-thread:*current-thread*))
     (setf (fdefinition 'kitty::kitty-call)
@@ -193,7 +208,7 @@
     (unwind-protect
          (let ((kitty::*kitty-socket* "unix:/nowhere/tuatara-kitty-test") (kitty::*kitty-window* nil))
            (multiple-value-bind (f editor)
-               (run-keys (list "M-x k i t t y - t e x t RET" (lambda () (loop repeat 500 until reader do (sleep 0.01))) :tick :tick :tick) :text "" :width 80 :height 10)
+               (run-keys (list "M-x k i t t y - f e t c h RET" (lambda () (loop repeat 500 until reader do (sleep 0.01))) :tick :tick :tick) :text "" :width 80 :height 10)
              (declare (ignore f))
              (is string= (format nil "one~%two") (tuatara.buffer:buffer-string (session-buffer editor)))
              (true reader)
@@ -230,7 +245,7 @@
                         (progn
                           ;; the line point is on sent and run; a request over the terminal itself (not its
                           ;; socket) refused
-                          (run-keys "M-x k i t t y - i n p u t RET"
+                          (run-keys "M-x k i t t y - s e n d RET"
                                     :text (format nil
                                                   "echo tuatara-marker-$((6*7)); KITTY_LISTEN_ON= kitten @ ls > ~a 2>&1; echo exit=$? >> ~a"
                                                   outside outside)
@@ -243,7 +258,7 @@
                           (false (search "exit=0" (alexandria:read-file-into-string outside)))
                           ;; its text read back, colours and all
                           (multiple-value-bind (f editor)
-                              (run-keys "M-x k i t t y - t e x t RET" :text "" :width 80 :height 10)
+                              (run-keys "M-x k i t t y - f e t c h RET" :text "" :width 80 :height 10)
                             (declare (ignore f))
                             (true (search "tuatara-marker-42" (session-text editor)))
                             (true (uiop:string-prefix-p "*kitty: "

@@ -24,8 +24,8 @@ own command line tool, which has been part of kitty since 0.28.
 Three commands do the work:
 
 - =M-x kitty= opens a window;
-- =M-x kitty-text= brings a window's text into a buffer;
-- =M-x kitty-input= types a line or the selection into a window.
+- =M-x kitty-fetch= brings a window's text into a buffer;
+- =M-x kitty-send= types a line or the selection into a window.
 
 ** What this manual covers
 

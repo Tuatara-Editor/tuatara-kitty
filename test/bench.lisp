@@ -77,10 +77,10 @@ in KIB-BUDGET, no wait on the editor's thread."
   (sb-ext:gc :full t))
 
 (defun kitty-bench-read-steps (lines windows box)
-  "RUN-KEYS' steps reading a window's text of LINES lines among WINDOWS windows with kitty-text, the key and its
+  "RUN-KEYS' steps reading a window's text of LINES lines among WINDOWS windows with kitty-fetch, the key and its
 frame timed into BOX; with several windows the first is chosen by RET. The buffer is killed after."
   (append (list (lambda () (kitty-bench-set lines windows)) :tick)
-          (speed-key-steps (list (if (> windows 1) "M-x k i t t y - t e x t RET RET" "M-x k i t t y - t e x t RET")) box)
+          (speed-key-steps (list (if (> windows 1) "M-x k i t t y - f e t c h RET RET" "M-x k i t t y - f e t c h RET")) box)
           (list (lambda ()
                   (let ((buffer (tuatara.buffer:find-buffer "*kitty: shell 2: make test*")))
                     (when buffer (tuatara.buffer:kill-buffer buffer))))
@@ -115,7 +115,7 @@ frame timed into BOX; with several windows the first is chosen by RET. The buffe
                      do (kitty-bench-keys (format nil "window text read, ~:d lines" lines) box 16 :kib-budget 100000))))
        ;; the window asked among many: the question's candidates made and shown
        (work (lambda () (kitty-bench-set 100 300)))
-       (speed-key-steps '("M-x k i t t y - t e x t RET") choose)
+       (speed-key-steps '("M-x k i t t y - f e t c h RET") choose)
        (speed-key-steps (alternate 20 "C-n" "C-p") during)
        (list "C-g" :tick)
        (work (lambda ()
@@ -123,7 +123,7 @@ frame timed into BOX; with several windows the first is chosen by RET. The buffe
                (kitty-bench-keys "keys in that question (C-n C-p)" during 8 :kib-budget 256)))
        ;; frames and pages in the text read
        (work (lambda () (kitty-bench-set 20000 1)))
-       (list "M-x k i t t y - t e x t RET" :tick "M-<" :tick)
+       (list "M-x k i t t y - f e t c h RET" :tick "M-<" :tick)
        (speed-key-steps (alternate 40 "C-n" "C-p") frames)
        (speed-key-steps (alternate 20 "C-v" "M-v") pages)
        (speed-key-steps '("g") again)
@@ -137,11 +137,11 @@ frame timed into BOX; with several windows the first is chosen by RET. The buffe
                (kitty-bench-selected-buffer "bench-small" 10000)
                (kitty-bench-selected-buffer "bench-large" (* 1024 1024))))
        (list "C-x b b e n c h - l i n e RET" :tick)
-       (speed-key-steps '("M-< M-x k i t t y - i n p u t RET") line-sent)
+       (speed-key-steps '("M-< M-x k i t t y - s e n d RET") line-sent)
        (list "C-x b b e n c h - s m a l l RET" :tick)
-       (speed-key-steps '("M-x k i t t y - i n p u t RET") small-sent)
+       (speed-key-steps '("M-x k i t t y - s e n d RET") small-sent)
        (list "C-x b b e n c h - l a r g e RET" :tick)
-       (speed-key-steps '("M-x k i t t y - i n p u t RET") large-sent)
+       (speed-key-steps '("M-x k i t t y - s e n d RET") large-sent)
        (work (lambda ()
                (kitty-bench-keys "a line typed into a window (M-x typed too)" line-sent 16 :kib-budget 2048)
                (kitty-bench-keys "10 KB selection typed into a window (M-x typed too)" small-sent 16 :kib-budget 2048)

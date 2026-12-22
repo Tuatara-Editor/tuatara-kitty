@@ -24,7 +24,7 @@ missing and how to install it.
 
 ** Reading a window
 
-=M-x kitty-text= brings all the text of a kitty window, the scrollback too,
+=M-x kitty-fetch= brings all the text of a kitty window, the scrollback too,
 into a buffer called =*kitty: TITLE*=, with its colours. You can move through
 it, select, search and copy as in any text. The text is made in the
 background, so a window with a long scrollback shows it a moment later, and
@@ -33,22 +33,22 @@ there to read the window again.
 
 If the window has closed since, the buffer says so.
 
-#+table: commands kitty-text
+#+table: commands kitty-fetch
 
 ** Typing into a window
 
-=M-x kitty-input= types the selection into a window. Without a selection, it
+=M-x kitty-send= types the selection into a window. Without a selection, it
 types the line point is on, and a return, so that the shell runs it.
 
 The text is sent as a paste (bracketed paste, where the program in the window
 asks for it), so that the lines of a selection are not run one by one. A line
 is followed by a return of its own.
 
-#+table: commands kitty-input
+#+table: commands kitty-send
 
 ** Several windows
 
-With several windows open, =kitty-text= and =kitty-input= ask which one. The
+With several windows open, =kitty-fetch= and =kitty-send= ask which one. The
 window used last is offered first, and each is listed with its title and its
 directory. Tuatara's own window, when the editor runs in a kitty, is left out
 of the list. With only one window, it is used without asking.

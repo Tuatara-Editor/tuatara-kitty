@@ -53,7 +53,7 @@ before.")
 kitty: none as standard; (\"--hidden\") starts it unseen.")
 
 (defvar *kitty-window* nil
-  "The kitty window (its identifier) \\[kitty-text] and \\[kitty-input] took last.")
+  "The kitty window (its identifier) \\[kitty-fetch] and \\[kitty-send] took last.")
 
 (defparameter *kitty-seconds* 5
   "How long a request to kitty may take before it is given up.")
@@ -171,8 +171,8 @@ most *KITTY-SECONDS*. Returns its socket."
 the editor starts itself, with your shell (beside the editor's window when the
 editor runs in such a kitty, started with the package's tuatara-kitty). Your
 kitty.conf gives its looks, and ~/.config/tuatara/kitty.conf over it; the
-editor alone can steer it, over a socket of its own. \\[kitty-text] brings its
-text here, \\[kitty-input] types a line or the selection into it."
+editor alone can steer it, over a socket of its own. \\[kitty-fetch] brings its
+text here, \\[kitty-send] types a line or the selection into it."
   (let ((directory (native (buffer-directory (current-buffer)))))
     (kitty-program "no window to open")
     (kitten-program "no window to open")
@@ -240,7 +240,7 @@ answer when asked for its windows (KITTY-LISTING) a second value."
 select, search and copy: \\<kitty-text-mode>\\[revert-buffer] reads it again."
   :lighter "kitty" :interactive nil)
 
-(define-command kitty-text (:cursors :once)
+(define-command kitty-fetch (:cursors :once)
   "Bring the text of a kitty window the editor opened (\\[kitty]) into a buffer,
 all of it, the scrollback too, with its colours: to move through, select,
 search and copy as any text. Asked which window when there are several.
@@ -267,7 +267,7 @@ or C1 control (a code from 128 to 159) that would make the shell run other
 than the text shown."
   (notany (lambda (c) (and (control-code-p (char-code c)) (not (member c '(#\Tab #\Newline))))) text))
 
-(define-command kitty-input (:cursors :once)
+(define-command kitty-send (:cursors :once)
   "Type into a kitty window the editor opened (\\[kitty]) the selection, or
 without one the line point is on and a return, so that the shell runs it.
 Asked which window when there are several."
