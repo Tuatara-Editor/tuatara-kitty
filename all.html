@@ -13,7 +13,7 @@
 <div class="site">
 <nav class="toc" id="contents" aria-label="Contents">
 <strong>kitty Manual</strong>
-<small>for Tuatara 0.90.63 and later</small>
+<small>for Tuatara 0.90.74 and later</small>
 <p class="tools"><a href="index.html">By chapter</a>
 <button type="button" class="theme" hidden>Dark</button></p>
 <input type="search" placeholder="Search the manual" aria-label="Search the manual">
@@ -22,7 +22,7 @@
 <main>
 <article>
 <h1>kitty Manual</h1>
-<p class="lead">for Tuatara 0.90.63 and later, every chapter on one page</p>
+<p class="lead">for Tuatara 0.90.74 and later, every chapter on one page</p>
 <p>This manual is written with modal editing on, first and foremost. Where a command also has a key that works with modal editing off, it is given as well, as the non-modal key.</p>
 <section class="chapter" id="01-what-kitty-is">
 <h1 id="01-what-kitty-is--what-kitty-is">What kitty is</h1>
@@ -175,7 +175,7 @@ see.</p>
 <h2 id="04-safety-settings-and-limits--the-setting"><span class="num">4.2</span> The setting</h2>
 <p><code>*kitty-program*</code> is a name, looked for on the PATH, or a path, where <code>~</code> is
 your home directory. A relative path such as <code>./kitty</code> is refused, because it
-would mean a file in whatever directory the editor is in. <kbd>M-x check-health</kbd>
+would mean a file in whatever directory the editor is in. <kbd>M-x self-check</kbd>
 names the kitty program the setting finds, or says there is none. Set it in
 the package's <code>:config</code> in your init file, after the package is loaded:</p>
 <pre class="ex"><code class="language-lisp">(load-package &quot;kitty&quot;
