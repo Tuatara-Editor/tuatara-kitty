@@ -41,12 +41,12 @@
       (false (find-if (lambda (c) (< (char-code c) 32)) text) "~s" text))))
 
 (define-test (kitty program-from-the-setting)
-  ;; the program the setting names is the one used and the one check-health says, a path as it is
+  ;; the program the setting names is the one used and the one self-check says, a path as it is
   (let ((kitty::*kitty-program* "/bin/sh"))
     (is string= "/bin/sh" (kitty::kitty-program))
-    (true (search "kitty windows by /bin/sh" (kitty::kitty-health-words))))
+    (true (search "kitty windows by /bin/sh" (kitty::kitty-self-check-words))))
   (let ((kitty::*kitty-program* "/no/such/kitty"))
-    (true (search "kitty windows by none: install kitty" (kitty::kitty-health-words)))
+    (true (search "kitty windows by none: install kitty" (kitty::kitty-self-check-words)))
     (fail (kitty::kitty-program)))
   ;; a relative path would be whatever file of that name stands where the editor is: never taken
   (let ((kitty::*kitty-program* "./kitty"))

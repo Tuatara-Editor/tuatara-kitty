@@ -1,6 +1,6 @@
 ;;;; kitty.lisp --- kitty windows the editor opens, reads and types into: M-x kitty.
 ;;;; Copyright (C) 2026 Michael A Jones.  GPL-3.0-or-later; see LICENSE.
-;;;; Needs: Tuatara 0.90.63
+;;;; Needs: Tuatara 0.90.74
 ;;;;
 ;;;; A package, not part of the editor: loaded by (load-package "kitty") in
 ;;;; the init file.
@@ -142,13 +142,13 @@ given, what is not done without it, or when *KITTY-PROGRAM* is a path that
 cannot be taken, saying why not (USER-PROGRAM-PATH)."
   (or (user-program-path *kitty-program* :setting '*kitty-program*) (program-missing *kitty-program* :why why)))
 
-(defun kitty-health-words ()
-  "What opens kitty windows here, as \\[check-health] says it: the program
+(defun kitty-self-check-words ()
+  "What opens kitty windows here, as \\[self-check] says it: the program
 *KITTY-PROGRAM* names."
   (let ((program (user-program-path *kitty-program*)))
-    (program-health-words "kitty windows" (and program (abbreviated-path program)) "install kitty" :how nil)))
+    (program-self-check-words "kitty windows" (and program (abbreviated-path program)) "install kitty" :how nil)))
 
-(pushnew 'kitty-health-words *health-decoder-functions*)
+(pushnew 'kitty-self-check-words *self-check-decoder-functions*)
 
 (defun kitty-start (directory)
   "Start a kitty of the editor's own with its first window in DIRECTORY,

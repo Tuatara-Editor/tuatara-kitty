@@ -22,7 +22,7 @@ looks, and what keeps the windows safe.
 
 ## What it needs
 
-- Tuatara 0.90.63 or later.
+- Tuatara 0.90.74 or later.
 - The kitty terminal, version 0.28 or later, which includes `kitten`.
 
 | System | Command |
