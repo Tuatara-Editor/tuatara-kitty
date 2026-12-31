@@ -28,6 +28,7 @@ looks, and what keeps the windows safe.
 | System | Command |
 |---|---|
 | Fedora | `sudo dnf install kitty` |
+| openSUSE | `sudo zypper install kitty` |
 | Ubuntu, Debian | `sudo apt install kitty` |
 | Arch, Omarchy | `sudo pacman -S kitty` |
 
